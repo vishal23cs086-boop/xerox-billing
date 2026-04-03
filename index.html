@@ -5,12 +5,20 @@
   <meta charset="UTF-8">
   <title>SRI SATHYA XEROX POS</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
   <style>
     @media print {
       body {
-        background: white;
-        padding: 0;
+        width: 210mm;
+        height: 297mm;
         margin: 0;
+        background: white;
       }
 
       .no-print {
@@ -24,10 +32,10 @@
       .receipt-container {
         box-shadow: none !important;
         border: none !important;
-        width: 100%;
-        max-width: 100%;
-        margin: 0;
-        padding: 0;
+        width: 180mm !important;
+        max-width: 180mm !important;
+        margin: 10mm auto !important;
+        padding: 10mm !important;
       }
 
       .border-b-2 {
@@ -65,9 +73,14 @@
     }
 
     .active-tab {
-      background: #2563eb;
-      color: white;
+      background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+      color: white !important;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.5) !important;
       border-color: #2563eb;
+    }
+
+    button:active {
+      transform: scale(0.96) !important;
     }
 
     /* Custom scrollbar for receipt area */
@@ -79,21 +92,118 @@
       background: #cbd5e1;
       border-radius: 4px;
     }
+
+    /* PREMIUM SAAS UI - GLASSMORPHISM & DARK MODE */
+    body {
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    body.dark {
+      background: #0f172a !important;
+      /* Base fallback */
+      background: linear-gradient(135deg, #0f172a, #1e293b) !important;
+      color: #e2e8f0 !important;
+    }
+
+    body:not(.dark) {
+      background: linear-gradient(135deg, #1e3a8a, #3b82f6) !important;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.8) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      border-radius: 15px;
+    }
+
+    body.dark .glass {
+      background: rgba(30, 41, 59, 0.7) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      color: #e2e8f0;
+    }
+
+    body.dark .glass input,
+    body.dark .glass select {
+      color: #e2e8f0;
+    }
+
+    body.dark .glass h2,
+    body.dark .glass p,
+    body.dark .glass label {
+      color: #cbd5e1 !important;
+    }
+
+    /* Abstract Input & Control Design */
+    .saas-input {
+      border: none !important;
+      border-bottom: 2px solid #3b82f6 !important;
+      background: transparent !important;
+      outline: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transition: all 0.3s ease;
+    }
+
+    .saas-input:focus {
+      border-bottom: 2px solid #60a5fa !important;
+    }
+
+    /* Button Glows */
+    .btn-glow {
+      transition: 0.3s;
+    }
+
+    .btn-glow:hover {
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.7);
+      transform: scale(1.05);
+    }
+
+    /* Page Transition Engine */
+    .page {
+      transition: all 0.4s ease;
+    }
+
+    .page-enter {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .page-active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes nallathe-reveal {
+      0% { transform: scale(0.8); opacity: 0; filter: blur(10px); }
+      20% { transform: scale(1.05); opacity: 1; filter: blur(0px); }
+      80% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.1); opacity: 0; filter: blur(5px); }
+    }
+
+    .animate-nallathe {
+      animation: nallathe-reveal 4s ease-in-out forwards;
+    }
   </style>
 </head>
 
-<body class="bg-gray-100 text-gray-800 font-sans h-screen flex flex-col overflow-hidden">
+<body class="font-sans h-screen flex flex-col overflow-hidden text-gray-900 transition-colors duration-300">
 
   <!-- Top Navigation (No Print) -->
-  <nav class="bg-blue-800 text-white p-4 shadow-md flex justify-between items-center no-print">
+  <nav
+    class="bg-blue-900/80 backdrop-blur-md text-white p-4 shadow-md flex justify-between items-center no-print relative z-50">
     <div class="flex items-center gap-3">
       <img src="logo.jpg" alt="Logo" class="h-12 w-auto object-contain mix-blend-screen brightness-110 contrast-125"
-        onerror="this.onerror=null; this.outerHTML='<div class=&quot;bg-white text-blue-800 w-8 h-8 rounded flex items-center justify-center font-bold text-xl&quot; title=&quot;Please save your logo as logo.jpg in this folder&quot;>S</div>';">
-      <h1 class="text-xl font-bold tracking-wide">SRI SATHYA XEROX POS</h1>
+        onerror="this.onerror=null; this.outerHTML='<div class=&quot;bg-white/20 text-white w-8 h-8 rounded flex items-center justify-center font-bold text-xl&quot; title=&quot;Please save your logo as logo.jpg in this folder&quot;>S</div>';">
+      <h1 class="text-xl font-bold tracking-wide hidden sm:block">SRI SATHYA XEROX POS</h1>
     </div>
     <div class="flex items-center gap-4">
+      <button onclick="toggleDarkMode()" title="Toggle Dark Mode"
+        class="text-2xl hover:scale-110 transition drop-shadow-md">🌙</button>
       <button id="adminSettingsBtn" onclick="openAdminSettings()"
-        class="hidden bg-gray-600 hover:bg-gray-700 font-bold px-4 py-2 rounded shadow flex items-center gap-2 transition text-sm">
+        class="hidden glass btn-glow hover:bg-gray-700/50 font-bold px-4 py-2 rounded shadow flex items-center gap-2 transition text-sm">
         ⚙️ Settings
       </button>
       <button onclick="openReportsModal()"
@@ -119,69 +229,65 @@
 
     <!-- LEFT PANEL: Controls & Inputs -->
     <div
-      class="w-full md:w-5/12 p-5 overflow-y-auto custom-scroll border-r bg-white flex flex-col gap-6 shadow-md z-10 space-y-2">
+      class="w-full md:w-5/12 p-5 overflow-y-auto custom-scroll glass flex flex-col gap-6 z-10 space-y-2 border-r-0 md:rounded-r-xl">
 
       <!-- Customer Details Card -->
-      <div class="bg-gray-50 border border-gray-200 p-4 rounded-xl shadow-sm hover:shadow transition">
-        <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Customer Details</h2>
-        <div class="grid grid-cols-2 gap-3">
-          <input id="customerName" placeholder="Customer Name"
-            class="border border-gray-300 p-2 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none rounded-lg text-sm transition">
-          <div class="flex shadow-sm rounded-lg">
-            <select id="countryCode"
-              class="border border-gray-300 border-r-0 p-2 focus:ring-2 focus:ring-blue-400 bg-gray-50 text-xs outline-none rounded-l-lg transition w-[85px] font-bold text-gray-700">
+      <div class="glass p-4 transition btn-glow">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Customer Details</h2>
+          <span id="leftPanelInvoiceMeta"
+            class="text-[10px] font-black text-blue-800 bg-blue-100 px-2 py-1 rounded shadow-sm hidden tracking-widest uppercase border border-blue-200"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <input id="customerName" placeholder="Customer Name" class="saas-input" oninput="updateCustomerName()">
+          <div class="flex">
+            <select id="countryCode" class="saas-input w-[65px] font-bold text-gray-700">
               <option value="91">+91 (IN)</option>
             </select>
-            <input id="customerMobile" placeholder="Mobile Number"
-              class="w-full border border-gray-300 p-2 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none rounded-r-lg text-sm transition font-medium">
+            <input id="customerMobile" placeholder="Mobile Number" class="saas-input w-full font-medium ml-2">
           </div>
         </div>
+        <input id="customerGSTINInput" placeholder="Customer GSTIN (Optional B2B)" class="saas-input uppercase">
       </div>
 
       <!-- Add Item Card -->
-      <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl shadow-sm hover:shadow transition">
-        <h2 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-3">Add Bill Item</h2>
+      <div class="glass p-4 transition btn-glow">
+        <h2 class="text-xs font-bold uppercase tracking-wider mb-3 opacity-80">Add Bill Item</h2>
 
-        <input id="search" onkeyup="filterItems()" placeholder="🔍 Quick Search item..."
-          class="w-full p-2.5 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm transition shadow-sm">
+        <input id="search" onkeyup="filterItems()" placeholder="🔍 Quick Search item..." class="saas-input mb-4">
 
         <div class="flex gap-2 mb-3">
           <button onclick="setCategory('xerox', this)"
-            class="tab active-tab flex-1 p-2 rounded-lg border border-gray-300 font-semibold text-sm transition shadow-sm bg-white text-gray-600 hover:bg-gray-50">Xerox
-            & Serv.</button>
+            class="tab active-tab flex-1 p-2 rounded-lg font-semibold text-sm transition btn-glow text-white">Xerox &
+            Serv.</button>
           <button onclick="setCategory('stationery', this)"
-            class="tab flex-1 p-2 border border-gray-300 rounded-lg font-semibold text-sm transition shadow-sm bg-white text-gray-600 hover:bg-gray-50">Stationery</button>
+            class="tab flex-1 p-2 rounded-lg font-semibold text-sm transition btn-glow glass">Stationery</button>
         </div>
 
-        <select id="item" onchange="autoFillPrice()"
-          class="w-full p-2.5 border border-gray-300 rounded-lg mb-3 bg-white focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm transition shadow-sm font-medium text-gray-700"></select>
+        <select id="item" onchange="autoFillPrice()" class="saas-input mb-3 font-medium text-gray-700"></select>
 
         <div class="grid grid-cols-2 gap-3 mb-3">
-          <input id="price" type="number" placeholder="Unit Price (₹)"
-            class="border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm transition shadow-sm">
-          <input id="qty" type="number" placeholder="Quantity/Copies"
-            class="border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm transition shadow-sm">
+          <input id="price" type="number" placeholder="Unit Price (₹)" class="saas-input">
+          <input id="qty" type="number" placeholder="Quantity/Copies" class="saas-input">
         </div>
 
         <div class="grid grid-cols-2 gap-3 mb-4">
-          <select id="discountType"
-            class="border border-gray-300 p-2.5 rounded-lg bg-white focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm transition shadow-sm cursor-pointer">
+          <select id="discountType" class="saas-input cursor-pointer">
             <option value="none">No Discount</option>
             <option value="amount">₹ Discount Amt</option>
             <option value="percent">% Discount</option>
           </select>
-          <input id="discountValue" type="number" placeholder="Discount Value"
-            class="border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none text-sm transition shadow-sm">
+          <input id="discountValue" type="number" placeholder="Discount Value" class="saas-input">
         </div>
 
         <button onclick="addItem()"
-          class="bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 w-full rounded-lg shadow-md transition transform hover:-translate-y-0.5 active:translate-y-0 text-lg">
+          class="bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 w-full rounded-lg btn-glow text-lg">
           + Add Item to Bill
         </button>
       </div>
 
       <!-- Settings Card -->
-      <div class="bg-gray-50 border border-gray-200 p-4 rounded-xl shadow-sm hover:shadow transition">
+      <div class="glass p-4 transition btn-glow">
         <div class="flex justify-between items-center">
           <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Apply GST (18%)</h2>
           <label class="inline-flex items-center cursor-pointer">
@@ -212,17 +318,25 @@
     <div
       class="w-full md:w-7/12 bg-gray-200 p-4 md:p-6 lg:p-8 flex justify-center overflow-y-auto custom-scroll relative">
       <!-- Floating Actions -->
-      <div class="absolute top-6 right-6 flex gap-3 z-20 no-print">
+      <div class="absolute top-6 right-6 flex gap-3 z-20 no-print" id="floatingActions">
+        <button id="generateInvoiceBtn" onclick="generateNewInvoice()"
+          class="bg-blue-600 text-white hover:bg-blue-700 px-5 py-2 rounded-lg font-bold shadow-lg transition flex items-center gap-2 transform hover:scale-105">
+          📝 Generate Invoice
+        </button>
         <button onclick="clearBill()"
           class="bg-white text-red-600 hover:bg-red-50 px-4 py-2 rounded-lg font-bold text-sm shadow-md transition border border-gray-200 flex items-center gap-2">
-          🗑️ Clear Bill
+          🗑️ Trash Bill
+        </button>
+        <button onclick="confirmBill()"
+          class="bg-indigo-600 text-white hover:bg-indigo-700 px-4 py-2 rounded-lg font-bold shadow-md transition flex items-center gap-2">
+          ✅ Confirm
         </button>
         <button onclick="sendWhatsApp()"
           class="bg-[#25D366] text-white hover:bg-green-600 px-4 py-2 rounded-lg font-bold shadow-md transition flex items-center gap-2">
           💬 WhatsApp
         </button>
-        <button onclick="printReceipt()"
-          class="bg-blue-600 text-white hover:bg-blue-700 px-5 py-2 rounded-lg font-bold shadow-lg transition flex items-center gap-2 transform hover:scale-105">
+        <button id="printBtn" onclick="printReceipt()"
+          class="bg-blue-600 text-white hover:bg-blue-700 px-5 py-2 rounded-lg font-bold shadow-lg transition flex items-center gap-2 transform hover:scale-105 hidden">
           🖨️ Print
         </button>
       </div>
@@ -249,8 +363,11 @@
           </div>
 
           <div class="mt-6 text-sm font-medium opacity-90 tracking-wide">
-            <p id="receiptInvoiceNoStr">INVOICE NO: 1234</p>
-            <p id="receiptDateStr">17th May, 2023</p>
+            <p id="receiptInvoiceNoStr">INVOICE NO: </p>
+            <p id="receiptInvoiceTypeStr" class="text-xs font-bold text-gray-300 mt-0.5 tracking-widest uppercase">
+              Invoice Type: B2C</p>
+            <p id="receiptDateStr" class="mt-1"></p>
+            <p id="receiptTimeStr" class="text-[10px] font-semibold text-gray-400 tracking-widest mt-0.5 mb-1"></p>
             <p id="receiptGSTIN"
               class="mt-2 text-[#fb923c] font-black text-xs tracking-widest bg-[#1a224d] px-2 py-0.5 inline-block rounded border border-[#fb923c] shadow-sm">
               GSTIN: <span id="gstinValue"></span></p>
@@ -259,10 +376,14 @@
 
         <!-- Invoice To -->
         <div class="px-10 flex justify-end -mt-6 relative z-20">
-          <div class="bg-white p-4 text-right min-w-[250px] font-sans">
+          <div class="bg-white p-4 text-right min-w-[250px] font-sans border-l-4 border-blue-500 shadow-sm">
             <p class="text-sm font-extrabold uppercase text-gray-900 mb-1">Invoice to:</p>
-            <p id="receiptCustomerName" class="text-2xl font-black text-gray-900">Cash Customer</p>
-            <p id="receiptCustomerMobile" class="text-sm text-gray-600 mt-1"></p>
+            <p id="receiptCustomerName" class="text-xl font-black text-gray-900">Cash Customer</p>
+            <p id="receiptCustomerMobile" class="text-sm text-gray-600 mt-1 font-semibold"></p>
+            <p id="receiptCustomerGSTINStr"
+              class="text-[10px] text-blue-800 font-bold mt-1 bg-blue-50 px-2 py-0.5 inline-block rounded border border-blue-200 hidden tracking-widest uppercase">
+              GSTIN: <span id="receiptCustomerGSTINValue"></span>
+            </p>
           </div>
         </div>
 
@@ -296,10 +417,30 @@
           <div class="w-1/2 flex flex-col gap-8">
             <!-- Payment -->
             <div>
-              <h3 class="text-sm font-black uppercase text-gray-900 mb-3 tracking-widest">PAYMENT DETAILS:</h3>
+              <h3 class="text-sm font-black uppercase text-gray-900 mb-3 tracking-widest">BANK DETAILS:</h3>
               <div class="text-xs text-gray-600 leading-relaxed font-bold">
-                <p>UPI ID:<br><span class="font-normal text-gray-800">srisathyaxerox@upi</span></p>
-                <p class="mt-2">Payment Method:<br><span class="font-normal text-gray-800">Cash / Online</span></p>
+                <table class="w-full">
+                  <tr>
+                    <td class="w-20 pb-1">Bank:</td>
+                    <td class="font-normal text-gray-800 pb-1">Axis Bank</td>
+                  </tr>
+                  <tr>
+                    <td class="pb-1">A/C Name:</td>
+                    <td class="font-normal text-gray-800 pb-1">SRI SATHYA XEROX</td>
+                  </tr>
+                  <tr>
+                    <td class="pb-1">A/C No:</td>
+                    <td class="font-normal text-gray-800 font-mono font-bold text-[13px] pb-1">922020061144885</td>
+                  </tr>
+                  <tr>
+                    <td class="pb-1">Type:</td>
+                    <td class="font-normal text-gray-800 pb-1">Current Account</td>
+                  </tr>
+                  <tr>
+                    <td>IFSC:</td>
+                    <td class="font-normal text-gray-800 font-mono font-bold">UTIB0001748</td>
+                  </tr>
+                </table>
               </div>
             </div>
 
@@ -336,15 +477,30 @@
                 <span>Subtotal</span>
                 <span id="subtotal">₹ 0.00</span>
               </div>
-              <div id="gstRow" class="flex justify-between py-2 px-4 text-sm font-bold bg-gray-200 text-gray-800">
-                <span>Tax (18%)</span>
-                <span id="gstTotal">₹ 0.00</span>
+              <div id="cgstRow"
+                class="hidden flex justify-between py-1 px-4 text-sm font-bold bg-gray-100 text-gray-700">
+                <span>CGST (9%)</span>
+                <span id="cgstTotal">₹ 0.00</span>
+              </div>
+              <div id="sgstRow"
+                class="hidden flex justify-between py-1 px-4 mb-1 text-sm font-bold bg-gray-100 text-gray-700 border-b border-gray-300">
+                <span>SGST (9%)</span>
+                <span id="sgstTotal">₹ 0.00</span>
+              </div>
+              <div id="roundOffRow" class="flex justify-between py-1 px-4 text-xs font-semibold text-gray-500">
+                <span>Round Off</span>
+                <span id="roundOffValue">₹ 0.00</span>
               </div>
               <div
-                class="flex justify-between py-3 px-4 mt-2 bg-[#1e2759] text-white text-lg font-black tracking-widest shadow-md">
+                class="flex justify-between py-3 px-4 mt-1 bg-[#1e2759] text-white text-lg font-black tracking-widest shadow-md">
                 <span>TOTAL</span>
                 <span id="total">₹ 0.00</span>
               </div>
+            </div>
+
+            <div id="amountWords"
+              class="w-full text-right font-medium mt-[10px] text-sm text-gray-700 tracking-wide px-1">
+              <!-- Words injected here -->
             </div>
 
             <!-- Signature & Footer -->
@@ -359,7 +515,7 @@
         </div>
 
         <!-- Bottom Decorative -->
-        <div class="absolute bottom-0 left-0 w-full h-16 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute bottom-0 left-0 w-full h-16 pointer-events-none z-0 overflow-hidden no-print">
           <div
             class="absolute bottom-0 left-1/4 w-3/4 h-12 bg-orange-500 transform -skew-y-3 origin-bottom-left translate-y-4">
           </div>
@@ -376,38 +532,67 @@
 
   <!-- Daily Reports Modal -->
   <div id="reportsModal"
-    class="hidden fixed inset-0 bg-black bg-opacity-60 z-[100] flex items-center justify-center no-print">
-    <div class="bg-white max-w-4xl w-full rounded-xl shadow-2xl p-6 flex flex-col h-[80vh] m-4">
-      <div class="flex justify-between items-center border-b pb-4 mb-4">
-        <h2 class="text-2xl font-black text-gray-800">📊 Daily Reports</h2>
+    class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center no-print backdrop-blur-sm transition-all duration-300">
+    <div class="glass max-w-4xl w-full p-6 flex flex-col h-[85vh] m-4 animate-[fade-in_0.3s_ease]">
+      <div class="flex justify-between items-center border-b border-gray-400/30 pb-4 mb-4">
+        <h2 class="text-2xl font-black">📊 Analytics Dashboard</h2>
         <button onclick="closeReportsModal()"
-          class="text-gray-500 hover:text-red-500 font-bold text-3xl px-2 leading-none">&times;</button>
+          class="hover:text-red-500 font-bold text-3xl px-2 leading-none transition transform hover:rotate-90">&times;</button>
       </div>
 
       <div class="flex justify-between items-center mb-4">
-        <div class="flex gap-4 items-end">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div id="adminPeriodDiv" class="hidden">
+            <label class="text-sm font-bold opacity-80">Period:</label>
+            <select id="reportPeriod" class="saas-input ml-2 font-medium" onchange="loadReports()">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly (Last 7 Days)</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
           <div>
-            <label class="text-sm font-bold text-gray-600">Select Date:</label>
-            <input type="date" id="reportDate" class="border p-2 rounded ml-2 font-medium" onchange="loadReports()">
+            <label class="text-sm font-bold opacity-80">Reference Date:</label>
+            <input type="date" id="reportDate" class="saas-input ml-2 font-medium" onchange="loadReports()">
           </div>
           <div id="adminFilterDiv" class="hidden">
-            <label class="text-sm font-bold text-gray-600">Employee:</label>
-            <select id="reportEmpFilter" class="border p-2 rounded ml-2 font-medium" onchange="loadReports()">
-              <option value="ALL">All</option>
-              <option value="admin">Admin</option>
+            <label class="text-sm font-bold opacity-80">Employee Filter:</label>
+            <select id="reportEmpFilter" class="saas-input ml-2 font-medium" onchange="loadReports()">
+              <option value="ALL">All Employees</option>
             </select>
           </div>
         </div>
         <button onclick="exportToCSV()"
-          class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded shadow flex items-center gap-2 transition">
-          ⬇️ Export to CSV
+          class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded shadow flex items-center gap-2 transition flex-shrink-0 btn-glow">
+          ⬇️ Export
         </button>
       </div>
 
-      <div class="flex-1 overflow-y-auto border rounded-xl shadow-inner bg-gray-50 p-4 custom-scroll">
+      <!-- Chart JS Dashboard -->
+      <div class="w-full h-48 mb-4">
+        <canvas id="salesChart"></canvas>
+      </div>
+
+      <!-- Staff Performance Dashboard (Owner Only) -->
+      <div id="ownerDashboard"
+        class="hidden mb-4 p-4 rounded-xl border border-white/20 bg-white/5 shadow-sm pointer-events-none no-print">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <h3 class="text-sm md:text-lg font-black uppercase tracking-widest flex items-center gap-2">
+            <span>🏆</span> Staff Performance
+          </h3>
+          <span class="text-xs font-bold bg-white text-orange-600 px-3 py-1 rounded-full shadow-sm">Based on Selected
+            Period</span>
+        </div>
+        <div id="staffPerformanceGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto rounded-xl shadow-inner bg-white/10 p-4 custom-scroll">
         <table class="w-full text-left text-sm" id="reportsTable">
           <thead>
-            <tr class="bg-gray-800 text-white font-bold tracking-wider text-xs uppercase">
+            <tr
+              class="bg-gray-800/80 backdrop-blur top-0 text-white font-bold tracking-wider text-xs uppercase sticky hidden sm:table-row">
               <th class="p-3 rounded-tl">Time</th>
               <th class="p-3">Invoice No</th>
               <th class="p-3">Customer</th>
@@ -417,11 +602,11 @@
               <th class="p-3 text-center rounded-tr no-print">Action</th>
             </tr>
           </thead>
-          <tbody id="reportsList" class="divide-y divide-gray-200 bg-white">
+          <tbody id="reportsList" class="divide-y divide-gray-200/20 bg-transparent">
             <!-- Report items injected here -->
           </tbody>
         </table>
-        <div id="noReports" class="text-center py-10 text-gray-400 font-bold hidden tracking-widest uppercase">No
+        <div id="noReports" class="text-center py-10 font-bold hidden tracking-widest uppercase opacity-70">No
           transactions for this date.</div>
       </div>
 
@@ -438,29 +623,65 @@
 
   <script src="script.js"></script>
 
+  <div id="whatsappPopupModal"
+    class="hidden fixed inset-0 bg-black bg-opacity-60 z-[150] flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-sm w-full text-center border-t-8 border-[#25D366]">
+      <div class="text-6xl mb-4">✅</div>
+      <h3 class="text-2xl font-black text-gray-800 mb-2">Bill Ready!</h3>
+      <p class="text-gray-600 mb-6 font-medium text-sm">Would you like to send this bill directly to the customer via
+        WhatsApp?</p>
+      <div class="flex gap-3">
+        <button onclick="skipWhatsApp()"
+          class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition">No,
+          Skip</button>
+        <button onclick="executeWhatsAppSend()"
+          class="flex-2 w-[60%] flex gap-2 justify-center items-center bg-[#25D366] hover:bg-green-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition transform hover:scale-105">💬
+          Send Now</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Login Screen Overlay -->
   <div id="loginOverlay"
     class="fixed inset-0 bg-[#1e2759] z-[200] flex items-center justify-center flex-col transition-opacity duration-300">
     <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-sm w-full text-center">
-      <img src="logo.jpg" class="h-24 w-auto mx-auto mb-4 object-contain mix-blend-multiply"
+      <img src="logo.jpg" class="h-32 w-auto mx-auto mb-4 object-contain mix-blend-multiply"
         onerror="this.style.display='none'">
-      <h2 class="text-2xl font-black text-gray-800 mb-6 tracking-wide">SYSTEM LOGIN</h2>
-      <div class="text-left mb-4">
-        <label class="block text-sm font-bold text-gray-600 mb-1">Username</label>
-        <input type="text" id="loginUsername"
-          class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none uppercase font-bold text-gray-800"
-          placeholder="admin or emp1">
+      <h2 class="text-3xl font-black text-blue-800 mb-1 tracking-wide">நல்வரவு</h2>
+      <h3 class="text-sm font-bold text-gray-500 mb-6 tracking-wide uppercase">System Login</h3>
+      
+      <div id="loginFormContainer" class="transition-opacity duration-500">
+        <div class="text-left mb-4">
+          <label class="block text-sm font-bold text-gray-600 mb-1">Select User</label>
+          <select id="loginUsername"
+            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none uppercase font-bold text-gray-800 cursor-pointer bg-white">
+            <option value="nandhakumar">Nandhakumar (Owner)</option>
+            <option value="Valarmathi">Valarmathi</option>
+            <option value="Vishal">Vishal</option>
+            <option value="Sharan Raj">Sharan Raj</option>
+            <option value="Sathya">Sathya</option>
+            <option value="Harshavardhini">Harshavardhini</option>
+            <option value="Vaishnavi">Vaishnavi</option>
+            <option value="Vivek">Vivek</option>
+          </select>
+        </div>
+        <div class="text-left mb-6">
+          <label class="block text-sm font-bold text-gray-600 mb-1">Password</label>
+          <input type="password" id="loginPassword"
+            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+            placeholder="Enter password">
+        </div>
+        <button onclick="attemptLogin()"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg font-bold shadow-md transition transform hover:-translate-y-0.5 mt-2">LOGIN
+          TO REGISTER</button>
+        <p id="loginError" class="text-red-500 font-bold mt-4 text-sm hidden">Invalid Username or Password!</p>
       </div>
-      <div class="text-left mb-6">
-        <label class="block text-sm font-bold text-gray-600 mb-1">Password</label>
-        <input type="password" id="loginPassword"
-          class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-          placeholder="Enter password">
+
+      <div id="loginSuccessAnim" class="hidden flex-col items-center justify-center py-8 animate-nallathe">
+        <div class="w-16 h-16 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mb-6"></div>
+        <h2 class="text-5xl font-black text-blue-600 tracking-tight">நல்லதே நடக்கும்</h2>
+        <p class="text-xs text-gray-400 font-bold uppercase tracking-[0.3em] mt-8 opacity-70">Securing Workspace</p>
       </div>
-      <button onclick="attemptLogin()"
-        class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg font-bold shadow-md transition transform hover:-translate-y-0.5 mt-2">LOGIN
-        TO REGISTER</button>
-      <p id="loginError" class="text-red-500 font-bold mt-4 text-sm hidden">Invalid Username or Password!</p>
     </div>
     <p class="text-blue-200 mt-8 font-semibold tracking-widest text-xs uppercase opacity-50">SRI SATHYA XEROX SECURE POS
     </p>
@@ -468,19 +689,22 @@
 
   <!-- Admin Settings Modal -->
   <div id="adminSettingsModal"
-    class="hidden fixed inset-0 bg-black bg-opacity-60 z-[150] flex items-center justify-center no-print">
-    <div class="bg-white p-6 rounded-xl shadow-lg max-w-sm w-full">
-      <h2 class="text-xl font-bold mb-4">⚙️ Admin Settings</h2>
+    class="hidden fixed inset-0 bg-black bg-opacity-60 z-[150] flex flex-col items-center justify-center no-print">
+    <div class="bg-white p-6 rounded-xl shadow-lg max-w-sm w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <h2 class="text-xl font-bold mb-4 flex-shrink-0">⚙️ Admin Settings</h2>
       <div class="mb-4">
         <label class="block text-sm font-bold text-gray-600 mb-1">New Admin Password</label>
         <input type="password" id="newAdminPassword"
-          class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+          class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none"
+          placeholder="Leave blank to skip">
       </div>
-      <div class="flex justify-end gap-2">
+      <div id="employeePasswordFields" class="flex-1 overflow-y-auto mb-4 border-t pt-4"></div>
+      <div class="flex justify-end gap-2 flex-shrink-0">
         <button onclick="document.getElementById('adminSettingsModal').classList.add('hidden')"
-          class="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded">Cancel</button>
-        <button onclick="saveAdminPassword()"
-          class="px-4 py-2 bg-blue-600 text-white font-bold rounded shadow hover:bg-blue-700">Save Password</button>
+          class="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded transition">Cancel</button>
+        <button onclick="saveAdminSettings()"
+          class="px-4 py-2 bg-blue-600 text-white font-bold rounded shadow hover:bg-blue-700 transition">Save
+          Changes</button>
       </div>
     </div>
   </div>

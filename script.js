@@ -12,7 +12,7 @@ const branchData = {
   branch1: {
     name: "SRI SATHYA XEROX",
     tagline: "XEROX - STATIONERY & GOVT. APPROVED E-SEVA",
-    address: "9/6, Metha Layout, Anna Nagar, Peelamedu, Coimbatore - 641 004",
+    address: "9/4, Metha Layout Road, Coimbatore - 641 004",
     phones: "95667 50356, 93842 67497, 97914 46895",
     email: "srisathyaxerox01@gmail.com",
     gstin: "33BMQPN0425H2Z3"
@@ -108,13 +108,40 @@ const items = {
 let savedItems = JSON.parse(localStorage.getItem("customItems")) || [];
 
 // --- AUTHENTICATION SYSTEM ---
+const defaultEmployees = {
+  "Valarmathi": "81481",
+  "Vishal": "90251",
+  "Sharan Raj": "93605",
+  "Sathya": "99525",
+  "Harshavardhini": "82207",
+  "Vaishnavi": "11111",
+  "Vivek": "22222"
+};
+
+let employeesList = JSON.parse(localStorage.getItem("employeesList"));
+if (!employeesList) {
+  employeesList = defaultEmployees;
+  localStorage.setItem("employeesList", JSON.stringify(employeesList));
+} else {
+  let updated = false;
+  for (let key in defaultEmployees) {
+    if (!employeesList[key]) {
+      employeesList[key] = defaultEmployees[key];
+      updated = true;
+    }
+  }
+  if (updated) localStorage.setItem("employeesList", JSON.stringify(employeesList));
+}
+
 function checkLoginStatus() {
   let empSelect = document.getElementById("reportEmpFilter");
-  if (!empSelect.querySelector("option[value='emp1']")) {
-    for (let i = 1; i <= 10; i++) {
-      let opt = document.createElement("option"); opt.value = "emp" + i; opt.text = "Employee " + i;
+  if (empSelect && !empSelect.querySelector("option[value='Valarmathi']")) {
+    Object.keys(employeesList).forEach(empName => {
+      let opt = document.createElement("option");
+      opt.value = empName;
+      opt.text = empName;
       empSelect.add(opt);
-    }
+    });
   }
 
   let savedSession = localStorage.getItem("currentUser");
@@ -127,18 +154,15 @@ function checkLoginStatus() {
 }
 
 function attemptLogin() {
-  let u = document.getElementById("loginUsername").value.trim().toLowerCase();
+  let u = document.getElementById("loginUsername").value;
   let p = document.getElementById("loginPassword").value;
   let err = document.getElementById("loginError");
   let adminPass = localStorage.getItem("adminPassword") || "Sharanraj@18";
 
-  if (u === "admin" && p === adminPass) {
-    currentUser = { id: "admin", role: "admin" };
-  } else if (u.startsWith("emp")) {
-    let empNum = parseInt(u.replace("emp", ""));
-    if (empNum >= 1 && empNum <= 10 && p === `${u}@ss`) {
-      currentUser = { id: u, role: "employee" };
-    }
+  if (u === "nandhakumar" && p === adminPass) {
+    currentUser = { id: "Nandhakumar", role: "admin" };
+  } else if (employeesList[u] && p === employeesList[u]) {
+    currentUser = { id: u, role: "employee" };
   }
 
   if (currentUser) {
@@ -150,22 +174,41 @@ function attemptLogin() {
 }
 
 function loginSuccess() {
-  document.getElementById("loginOverlay").classList.add("hidden");
-  document.getElementById("currentUserLabel").innerText = `(${currentUser.id})`;
   document.getElementById("loginError").classList.add("hidden");
+  
+  // Kick off Animation Sequence
+  document.getElementById("loginFormContainer").classList.add("hidden");
+  document.getElementById("loginSuccessAnim").classList.remove("hidden");
+  document.getElementById("loginSuccessAnim").classList.add("flex");
 
-  if (currentUser.role === "admin") {
-    document.getElementById("adminSettingsBtn").classList.remove("hidden");
-    document.getElementById("adminFilterDiv").classList.remove("hidden");
-  } else {
-    document.getElementById("adminSettingsBtn").classList.add("hidden");
-    document.getElementById("adminFilterDiv").classList.add("hidden");
-  }
+  setTimeout(() => {
+    document.getElementById("loginOverlay").classList.add("hidden");
+    // Reset state for next time
+    setTimeout(() => {
+      document.getElementById("loginFormContainer").classList.remove("hidden");
+      document.getElementById("loginSuccessAnim").classList.add("hidden");
+      document.getElementById("loginSuccessAnim").classList.remove("flex");
+    }, 500);
 
-  document.getElementById("loginUsername").value = "";
-  document.getElementById("loginPassword").value = "";
-
-  if (!document.getElementById("reportsModal").classList.contains("hidden")) loadReports();
+    document.getElementById("currentUserLabel").innerText = `(${currentUser.id})`;
+  
+    if (currentUser.role === "admin") {
+      document.getElementById("adminSettingsBtn").classList.remove("hidden");
+      document.getElementById("adminFilterDiv").classList.remove("hidden");
+      document.getElementById("adminPeriodDiv") && document.getElementById("adminPeriodDiv").classList.remove("hidden");
+      document.getElementById("ownerDashboard") && document.getElementById("ownerDashboard").classList.remove("hidden");
+    } else {
+      document.getElementById("adminSettingsBtn").classList.add("hidden");
+      document.getElementById("adminFilterDiv").classList.add("hidden");
+      document.getElementById("adminPeriodDiv") && document.getElementById("adminPeriodDiv").classList.add("hidden");
+      document.getElementById("ownerDashboard") && document.getElementById("ownerDashboard").classList.add("hidden");
+    }
+  
+    document.getElementById("loginUsername").value = "nandhakumar";
+    document.getElementById("loginPassword").value = "";
+  
+    if (!document.getElementById("reportsModal").classList.contains("hidden")) loadReports();
+  }, 4000); // Wait 4 seconds as requested
 }
 
 function logout() {
@@ -175,19 +218,50 @@ function logout() {
   document.getElementById("reportsModal").classList.add("hidden");
 }
 
-function openAdminSettings() { document.getElementById("adminSettingsModal").classList.remove("hidden"); }
+function openAdminSettings() {
+  document.getElementById("adminSettingsModal").classList.remove("hidden");
 
-function saveAdminPassword() {
-  let p = document.getElementById("newAdminPassword").value;
-  if (p.length < 4) return alert("Password too short");
-  localStorage.setItem("adminPassword", p);
+  const container = document.getElementById("employeePasswordFields");
+  if (container) {
+    container.innerHTML = "";
+    Object.keys(employeesList).forEach(user => {
+      container.innerHTML += `
+        <div class="mt-3">
+          <label class="block text-sm font-bold text-gray-700 mb-1">Password for '${user}'</label>
+          <input type="password" id="pwd_${user}" class="w-full border border-gray-300 p-2 focus:ring-2 focus:ring-blue-500 outline-none rounded" placeholder="Leave blank to skip">
+        </div>
+      `;
+    });
+  }
+}
+
+function saveAdminSettings() {
+  let newAdminPwd = document.getElementById("newAdminPassword").value.trim();
+  if (newAdminPwd) {
+    if (newAdminPwd.length < 4) return showToast("Admin password too short");
+    localStorage.setItem("adminPassword", newAdminPwd);
+  }
+
+  let changed = false;
+  Object.keys(employeesList).forEach(user => {
+    let input = document.getElementById("pwd_" + user);
+    if (input && input.value.trim() !== "") {
+      employeesList[user] = input.value.trim();
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    localStorage.setItem("employeesList", JSON.stringify(employeesList));
+  }
+
   document.getElementById("newAdminPassword").value = "";
   document.getElementById("adminSettingsModal").classList.add("hidden");
-  alert("Admin password updated successfully!");
+  showToast("Settings updated successfully!");
 }
 
 // INITIALIZE APP
-function initApp() {
+async function initApp() {
   checkLoginStatus();
 
   // Load Country Codes
@@ -202,14 +276,17 @@ function initApp() {
   });
 
   loadItems();
-  generateInvoiceNo();
-  updateDate();
-  changeBranch(); // Load initial branch header
+  changeBranch(); // Load initial branch header immediately
   renderBill();
 
-  // Bind event listeners for customer details
-  document.getElementById("customerName").addEventListener("input", function (e) {
-    document.getElementById("receiptCustomerName").innerText = e.target.value.trim() || 'Cash Customer';
+  // Non-blocking cloud fetch
+  updateDateAndInvoice();
+
+
+
+  // Also run on blur to formalize the input field itself safely
+  document.getElementById("customerName").addEventListener("blur", function (e) {
+    e.target.value = e.target.value.replace(/\b\w/g, c => c.toUpperCase());
   });
 
   function updateReceiptMobile() {
@@ -220,19 +297,138 @@ function initApp() {
 
   document.getElementById("customerMobile").addEventListener("input", updateReceiptMobile);
   document.getElementById("countryCode").addEventListener("change", updateReceiptMobile);
+
+  document.getElementById("customerGSTINInput").addEventListener("input", function (e) {
+    let val = e.target.value.trim().toUpperCase();
+    let receiptGstin = document.getElementById("receiptCustomerGSTINStr");
+    if (val) {
+      document.getElementById("receiptCustomerGSTINValue").innerText = val;
+      receiptGstin.classList.remove("hidden");
+    } else {
+      receiptGstin.classList.add("hidden");
+    }
+    syncLeftPanelMeta(true);
+  });
 }
 
-function generateInvoiceNo() {
-  let counter = localStorage.getItem("invoiceCounter");
-  if (!counter) counter = 10001; // Start at 10001 if first time
-  currentInvoiceNo = counter.toString();
-  document.getElementById("receiptInvoiceNoStr").textContent = `INVOICE NO: ${counter}`;
+let currentCloudDate = null;
+
+async function fetchCloudTime() {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 1500);
+  try {
+    const res = await fetch("https://worldtimeapi.org/api/timezone/Asia/Kolkata", { signal: controller.signal });
+    clearTimeout(timeoutId);
+    if (!res.ok) throw new Error("Cloud fetch failed");
+    const data = await res.json();
+    return new Date(data.datetime);
+  } catch (e) {
+    clearTimeout(timeoutId);
+    console.warn("Cloud time unavailable, using local machine time.");
+    return new Date();
+  }
 }
 
-function updateDate() {
-  const d = new Date();
+function getInvoiceFormat(counter) {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = date.getMonth(); // 0 = Jan, 3 = Apr
+  const fy = month >= 3 ? `${year.toString().slice(-2)}-${(year + 1).toString().slice(-2)}` : `${(year - 1).toString().slice(-2)}-${year.toString().slice(-2)}`;
+
+  return `INV/${fy}/${counter}`;
+}
+
+function updateInvoiceNo() {
+  let counter = parseInt(localStorage.getItem("invoiceCounter"));
+  if (isNaN(counter)) counter = 10001;
+
+  // Auto-heal collision bug: ensure counter is strictly greater than past saved invoices
+  let transactions = JSON.parse(localStorage.getItem("dailyTransactions")) || [];
+  let existingMax = 10000;
+  transactions.forEach(t => {
+    // Extract numeric part safely from formats like INV/24-25/10001 or standalone 10001
+    let match = String(t.invoiceNo).match(/\d+$/);
+    let tNo = match ? parseInt(match[0]) : NaN;
+    if (!isNaN(tNo) && tNo > existingMax) {
+      existingMax = tNo;
+    }
+  });
+
+  if (counter <= existingMax) {
+    counter = existingMax + 1;
+    localStorage.setItem("invoiceCounter", counter);
+  }
+
+  currentInvoiceNo = getInvoiceFormat(counter);
+
+  let elem = document.getElementById("receiptInvoiceNoStr");
+  if (elem) elem.textContent = `INVOICE NO: ${currentInvoiceNo}`;
+}
+
+
+async function updateDateAndInvoice() {
+  // Pre-seed local time and generated invoice instantly
+  const localD = new Date();
+  currentDateStr = localD.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  let dateElem = document.getElementById("receiptDateStr");
+  if (dateElem) dateElem.textContent = currentDateStr;
+
+  // DON'T generate invoice number until user clicks Generate Invoice
+  // updateInvoiceNo();
+
+  let elem = document.getElementById("receiptInvoiceNoStr");
+  if (elem && !currentInvoiceNo) elem.innerHTML = `INVOICE NO: <span class="text-gray-400 italic font-normal tracking-normal text-[10px]">Click Generate Invoice</span>`;
+
+  const d = await fetchCloudTime();
+  currentCloudDate = d;
+
   currentDateStr = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  document.getElementById("receiptDateStr").textContent = currentDateStr;
+  const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+  if (dateElem) dateElem.textContent = currentDateStr;
+  const timeElem = document.getElementById("receiptTimeStr");
+  if (timeElem) timeElem.textContent = timeStr;
+
+  syncLeftPanelMeta();
+}
+
+// 4. AUTO TIME + DATE LIVE TICKER
+setInterval(() => {
+  const now = new Date();
+  const timeElem = document.getElementById("receiptTimeStr");
+  if (timeElem) timeElem.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+
+  if (!currentInvoiceNo) {
+    const metaElem = document.getElementById("leftPanelInvoiceMeta");
+    if (metaElem && !metaElem.classList.contains("hidden")) {
+      const invStr = currentInvoiceNo || "(Not Generated)";
+      metaElem.textContent = `BILL #${invStr} • ${currentDateStr} ${now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}`;
+    }
+  }
+}, 1000);
+
+function generateNewInvoice() {
+  updateInvoiceNo();
+  document.getElementById("generateInvoiceBtn").classList.add("hidden");
+  document.getElementById("printBtn").classList.remove("hidden");
+  syncLeftPanelMeta(true);
+}
+
+function syncLeftPanelMeta(forceShow = false) {
+  const metaElem = document.getElementById("leftPanelInvoiceMeta");
+  if (!metaElem) return;
+
+  const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  const invStr = currentInvoiceNo || "(Not Generated)";
+  metaElem.textContent = `BILL #${invStr} • ${currentDateStr} ${timeStr}`;
+
+  // Show if forced (e.g. typing name), or if bill items exist
+  if (forceShow || billItems.length > 0) {
+    metaElem.classList.remove("hidden");
+  } else {
+    metaElem.classList.add("hidden");
+  }
 }
 
 // BRANCH MANAGEMENT
@@ -331,14 +527,14 @@ function autoFillPrice() {
 function saveCustomItem() {
   let name = document.getElementById("customItem").value.trim();
 
-  if (!name) return alert("Enter custom item name");
+  if (!name) return showToast("Enter custom item name");
 
   let price = parseFloat(prompt("Enter standard price for " + name + " (₹):", "10"));
-  if (isNaN(price) || price <= 0) return alert("Invalid price. Item not saved.");
+  if (isNaN(price) || price <= 0) return showToast("Invalid price. Item not saved.");
 
   // Check if exists
   if (savedItems.find(x => x.name === name)) {
-    return alert("Item already exists in memory");
+    return showToast("Item already exists in memory");
   }
 
   savedItems.push({ name, price });
@@ -347,7 +543,7 @@ function saveCustomItem() {
   document.getElementById("customItem").value = "";
   loadItems();
 
-  alert(name + " Saved to Custom Items ✅");
+  showToast(name + " Saved to Custom Items ✅");
 }
 
 // ADD ITEM TO BILL
@@ -359,9 +555,9 @@ function addItem() {
   let discountType = document.getElementById("discountType").value;
   let discountValue = parseFloat(document.getElementById("discountValue").value) || 0;
 
-  if (!item) return alert("Select an item.");
-  if (isNaN(price) || price <= 0) return alert("Enter a valid price.");
-  if (isNaN(qty) || qty <= 0) return alert("Enter a valid quantity (min 1).");
+  if (!item) return showToast("Select an item.");
+  if (isNaN(price) || price <= 0) return showToast("Enter a valid price.");
+  if (isNaN(qty) || qty <= 0) return showToast("Enter a valid quantity (min 1).");
 
   let base = price * qty;
 
@@ -392,6 +588,7 @@ function addItem() {
   // Scroll to bottom of receipt
   const receiptContainer = document.getElementById("receiptDocument").parentElement;
   receiptContainer.scrollTop = receiptContainer.scrollHeight;
+  syncLeftPanelMeta(true); // Always show when an item is added
 }
 
 // REMOVE ITEM
@@ -436,19 +633,60 @@ function renderBill() {
   let gstEnabled = document.getElementById("gstToggle").checked;
   if (gstEnabled) {
     gstTotal = subtotal * 0.18;
-    document.getElementById("gstRow").style.display = "flex";
+    let cgst = gstTotal / 2;
+    let sgst = gstTotal / 2;
+
+    document.getElementById("cgstRow").classList.remove("hidden");
+    document.getElementById("cgstRow").classList.add("flex");
+    document.getElementById("sgstRow").classList.remove("hidden");
+    document.getElementById("sgstRow").classList.add("flex");
+
+    document.getElementById("cgstTotal").innerText = "₹ " + cgst.toFixed(2);
+    document.getElementById("sgstTotal").innerText = "₹ " + sgst.toFixed(2);
+
     document.getElementById("receiptGSTIN").style.display = "inline-block";
   } else {
     gstTotal = 0;
-    document.getElementById("gstRow").style.display = "none";
+
+    document.getElementById("cgstRow").classList.remove("flex");
+    document.getElementById("cgstRow").classList.add("hidden");
+    document.getElementById("sgstRow").classList.remove("flex");
+    document.getElementById("sgstRow").classList.add("hidden");
+
     document.getElementById("receiptGSTIN").style.display = "none";
   }
 
   let grandTotal = subtotal + gstTotal;
+  let roundedTotal = Math.round(grandTotal);
+  let roundOff = roundedTotal - grandTotal;
 
   document.getElementById("subtotal").innerText = "₹ " + subtotal.toFixed(2);
-  document.getElementById("gstTotal").innerText = "₹ " + gstTotal.toFixed(2);
-  document.getElementById("total").innerText = "₹ " + Math.round(grandTotal).toFixed(2);
+  let roundOffElem = document.getElementById("roundOffValue");
+  if (roundOffElem) roundOffElem.innerText = "₹ " + roundOff.toFixed(2);
+
+  document.getElementById("total").innerText = "₹ " + roundedTotal.toFixed(2);
+
+  let wordsElem = document.getElementById("amountWords");
+  if (wordsElem) {
+    wordsElem.innerText = numberToWords(roundedTotal) + " Rupees Only";
+  }
+}
+
+// NUMBER TO WORDS (Indian Style)
+function numberToWords(num) {
+  const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+  const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+  const teens = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+
+  if (num === 0) return "Zero";
+  if (num < 10) return ones[num];
+  if (num < 20) return teens[num - 10];
+  if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 !== 0 ? " " + ones[num % 10] : "");
+  if (num < 1000) return ones[Math.floor(num / 100)] + " Hundred" + (num % 100 !== 0 ? " and " + numberToWords(num % 100) : "");
+  if (num < 100000) return numberToWords(Math.floor(num / 1000)) + " Thousand" + (num % 1000 !== 0 ? " " + numberToWords(num % 1000) : "");
+  if (num < 10000000) return numberToWords(Math.floor(num / 100000)) + " Lakh" + (num % 100000 !== 0 ? " " + numberToWords(num % 100000) : "");
+
+  return num + ""; // fallback
 }
 
 // TOGGLE GST
@@ -461,13 +699,15 @@ function saveTransaction() {
   let transactions = JSON.parse(localStorage.getItem("dailyTransactions")) || [];
   let invoiceNo = currentInvoiceNo;
 
-  // Prevent duplicated saves if printed twice
-  if (transactions.some(t => t.invoiceNo === invoiceNo)) return;
+  if (!invoiceNo) return; // Do not save if invoice isn't generated yet
+
+  let existingIndex = transactions.findIndex(t => t.invoiceNo === invoiceNo);
 
   let transaction = {
-    date: new Date().toISOString(),
+    date: currentCloudDate ? currentCloudDate.toISOString() : new Date().toISOString(),
     invoiceNo: invoiceNo,
     customer: document.getElementById("customerName").value.trim() || "Cash Customer",
+    customerGSTIN: document.getElementById("customerGSTINInput").value.trim().toUpperCase(),
     subtotal: subtotal,
     gst: gstTotal,
     total: Math.round(subtotal + gstTotal),
@@ -475,43 +715,96 @@ function saveTransaction() {
     deleted: false
   };
 
-  transactions.push(transaction);
-  localStorage.setItem("dailyTransactions", JSON.stringify(transactions));
+  if (existingIndex >= 0) {
+    // True Auto-Save: Update the existing transaction directly in localstorage
+    transactions[existingIndex] = transaction;
+  } else {
+    // New transaction, save and increment the counter
+    transactions.push(transaction);
+    let currentCounter = parseInt(localStorage.getItem("invoiceCounter") || "10001");
+    localStorage.setItem("invoiceCounter", currentCounter + 1);
+  }
 
-  // Increment the sequential invoice counter for the next bill
-  let currentCounter = parseInt(localStorage.getItem("invoiceCounter") || "10001");
-  localStorage.setItem("invoiceCounter", currentCounter + 1);
+  localStorage.setItem("dailyTransactions", JSON.stringify(transactions));
 }
 
 // CLEAR BILL
-function clearBill() {
+async function clearBill(force = false) {
   if (billItems.length === 0) return;
-  if (confirm("Are you sure you want to clear the entire bill?")) {
+  if (force === true || confirm("Are you sure you want to clear the entire bill?")) {
     billItems = [];
     document.getElementById("customerName").value = "";
     document.getElementById("customerMobile").value = "";
+    document.getElementById("customerGSTINInput").value = "";
     document.getElementById("receiptCustomerName").innerText = "Cash Customer";
     document.getElementById("receiptCustomerMobile").innerText = "";
-    updateDate();
-    generateInvoiceNo();
+    document.getElementById("receiptCustomerGSTINStr").classList.add("hidden");
+
+    currentInvoiceNo = "";
+    document.getElementById("generateInvoiceBtn").classList.remove("hidden");
+    document.getElementById("printBtn").classList.add("hidden");
+
+    updateDateAndInvoice();
     renderBill();
+    syncLeftPanelMeta(false);
   }
 }
 
-// PRINT
-function printReceipt() {
+// CONFIRM BILL
+function confirmBill() {
   if (billItems.length === 0) {
-    alert("Cannot print an empty bill! Please add items.");
+    showToast("Cannot confirm an empty bill! Please add items.");
+    return;
+  }
+  if (!currentInvoiceNo) {
+    showToast("Please click 'Generate Invoice' first before confirming!");
+    return;
+  }
+
+  let popup = document.getElementById("whatsappPopupModal");
+  if (popup) {
+    popup.classList.remove("hidden");
+  } else {
+    // Fallback if UI not loaded
+    saveTransaction();
+    clearBill(true);
+  }
+}
+
+function skipWhatsApp() {
+  document.getElementById("whatsappPopupModal").classList.add("hidden");
+  saveTransaction();
+  clearBill(true);
+}
+
+function executeWhatsAppSend() {
+  document.getElementById("whatsappPopupModal").classList.add("hidden");
+  sendWhatsApp();
+}
+
+// PRINT
+async function printReceipt() {
+  if (billItems.length === 0) {
+    showToast("Cannot print an empty bill! Please add items.");
+    return;
+  }
+  if (!currentInvoiceNo) {
+    showToast("Please click 'Generate Invoice' to get an invoice number before printing!");
     return;
   }
   saveTransaction();
   window.print();
+
+  // Auto update / clear after putting a bill
+  setTimeout(() => {
+    clearBill(true);
+  }, 500);
 }
 
 // SEND WHATSAPP
-function sendWhatsApp() {
+async function sendWhatsApp() {
   if (billItems.length === 0) {
-    alert("Cannot send an empty bill. Please add items.");
+    showToast("Cannot send an empty bill. Please add items.");
     return;
   }
 
@@ -519,38 +812,50 @@ function sendWhatsApp() {
   let mobile = document.getElementById("customerMobile").value.replace(/\s+/g, '');
 
   if (!mobile) {
-    alert("Please enter the customer's Mobile Number in the Left Panel first.");
+    showToast("Please enter the customer's Mobile Number in the Left Panel first.");
     return;
   }
 
   let fullMobile = countryCode + mobile;
 
   let customerName = document.getElementById("customerName").value.trim() || "Customer";
-  let invoiceNo = currentInvoiceNo;
-  let dateStr = currentDateStr;
-  let companyName = document.getElementById("receiptHeaderCompanyName").textContent;
+  let customerGSTIN = document.getElementById("customerGSTINInput").value.trim().toUpperCase();
+  let invoiceNo = currentInvoiceNo || localStorage.getItem("invoiceCounter") || "10001";
+  let dateStr = currentDateStr || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  let shopGSTIN = document.getElementById("gstinValue").innerText;
 
-  let msg = `*${companyName}*\n`;
-  msg += `--------------------------\n`;
+  let msg = `## *SRI SATHYA XEROX & E-SERVICES*\n\n`;
+  if (shopGSTIN) msg += `*Shop GSTIN:* ${shopGSTIN}\n`;
   msg += `*Invoice No:* ${invoiceNo}\n`;
   msg += `*Date:* ${dateStr}\n\n`;
-  msg += `Hi ${customerName},\nHere is your bill summary:\n\n`;
+  msg += `*Bill To:* ${customerName}\n`;
+  if (customerGSTIN) msg += `*Buyer GSTIN:* ${customerGSTIN}\n`;
+  msg += `\n--------------------------\n\n`;
+  msg += `*Item Details:*\n\n`;
+
+  msg += `*S.No* | *Description* | *Qty* | *Price(₹)* | *Amount(₹)*\n`;
 
   billItems.forEach((row, i) => {
-    msg += `${i + 1}. ${row.item} (x${row.qty}) - ₹${row.afterDiscount.toFixed(2)}\n`;
+    msg += `${i + 1} | ${row.item} | ${row.qty} | ${row.price.toFixed(2)} | ${row.afterDiscount.toFixed(2)}\n`;
   });
 
-  msg += `\n*Subtotal:* ₹${subtotal.toFixed(2)}\n`;
+  msg += `\n--------------------------\n\n`;
+  msg += `*Subtotal:* ₹ ${subtotal.toFixed(2)}\n`;
 
   let gstEnabled = document.getElementById("gstToggle").checked;
   if (gstEnabled && gstTotal > 0) {
-    msg += `*Tax (18%):* ₹${gstTotal.toFixed(2)}\n`;
+    let splitTax = gstTotal / 2;
+    msg += `*CGST (9%):* ₹ ${splitTax.toFixed(2)}\n`;
+    msg += `*SGST (9%):* ₹ ${splitTax.toFixed(2)}\n`;
   }
 
-  let grandTotal = Math.round(subtotal + gstTotal);
-  msg += `*Grand Total:* ₹${grandTotal.toFixed(2)}\n`;
+  let grandTotal = subtotal + gstTotal;
+  let roundedTotal = Math.round(grandTotal);
+  msg += `*Grand Total:* ₹ ${roundedTotal.toFixed(2)}\n\n`;
 
-  msg += `\nThank you for shopping with us! 🙏`;
+  msg += `--------------------------\n\n`;
+  msg += `*Thank you for shopping with us!* 😊\n`;
+  msg += `*Visit Again!*\n`;
 
   let encodedMsg = encodeURIComponent(msg);
   let whatsappUrl = `https://wa.me/${fullMobile}?text=${encodedMsg}`;
@@ -558,7 +863,33 @@ function sendWhatsApp() {
   // Save the transaction on send as well to record the sale
   saveTransaction();
 
-  window.open(whatsappUrl, '_blank');
+  // STABLE CAPTURE GUARANTEE
+  await new Promise(requestAnimationFrame);
+  await new Promise(resolve => setTimeout(resolve, 200));
+
+  // Try Auto PDF Download before launching WhatsApp
+  const receiptElem = document.getElementById('receiptDocument');
+  if (typeof html2pdf !== 'undefined' && receiptElem) {
+    let opt = {
+      margin: 5,
+      filename: `Invoice_${invoiceNo.replace(/\//g, '-')}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(receiptElem).save().then(() => {
+      window.open(whatsappUrl, '_blank');
+      setTimeout(() => {
+        clearBill(true);
+      }, 1000);
+    });
+  } else {
+    window.open(whatsappUrl, '_blank');
+    setTimeout(() => {
+      clearBill(true);
+    }, 500);
+  }
 }
 
 // DAILY REPORTS MANAGER
@@ -574,15 +905,87 @@ function closeReportsModal() {
 
 function loadReports() {
   const selectedDateStr = document.getElementById("reportDate").value;
+  const periodElem = document.getElementById("reportPeriod");
+  const period = periodElem ? periodElem.value : "daily";
   let transactions = JSON.parse(localStorage.getItem("dailyTransactions")) || [];
 
-  let filtered = transactions.filter(t => t.date.startsWith(selectedDateStr));
+  let filtered = transactions;
+
+  if (period === "daily") {
+    filtered = transactions.filter(t => t.date.startsWith(selectedDateStr));
+  } else {
+    let refDate = new Date(selectedDateStr);
+    if (!isNaN(refDate.getTime())) {
+      if (period === "weekly") {
+        let sevenDaysAgo = new Date(refDate);
+        sevenDaysAgo.setDate(refDate.getDate() - 7);
+        filtered = transactions.filter(t => {
+          let tD = new Date(t.date);
+          return tD >= sevenDaysAgo && tD <= new Date(refDate.getTime() + 86400000);
+        });
+      } else if (period === "monthly") {
+        let y = refDate.getFullYear();
+        let m = refDate.getMonth();
+        filtered = transactions.filter(t => {
+          let tD = new Date(t.date);
+          return tD.getFullYear() === y && tD.getMonth() === m;
+        });
+      } else if (period === "yearly") {
+        let y = refDate.getFullYear();
+        filtered = transactions.filter(t => {
+          let tD = new Date(t.date);
+          return tD.getFullYear() === y;
+        });
+      }
+    }
+  }
 
   if (currentUser && currentUser.role === "admin") {
     let empFilter = document.getElementById("reportEmpFilter").value;
     if (empFilter !== "ALL") {
       filtered = filtered.filter(t => t.createdBy === empFilter);
     }
+
+    // Setup Staff Performance Dashboard
+    let staffPerf = {};
+    Object.keys(employeesList).forEach(e => staffPerf[e] = 0);
+    staffPerf["Nandhakumar"] = 0;
+
+    let basePeriodTx = transactions;
+    if (period === "daily") {
+      basePeriodTx = transactions.filter(t => t.date.startsWith(selectedDateStr));
+    } else {
+      let refD = new Date(selectedDateStr);
+      if (period === "weekly") {
+        let sda = new Date(refD); sda.setDate(refD.getDate() - 7);
+        basePeriodTx = transactions.filter(t => new Date(t.date) >= sda && new Date(t.date) <= new Date(refD.getTime() + 86400000));
+      } else if (period === "monthly") {
+        basePeriodTx = transactions.filter(t => new Date(t.date).getFullYear() === refD.getFullYear() && new Date(t.date).getMonth() === refD.getMonth());
+      } else if (period === "yearly") {
+        basePeriodTx = transactions.filter(t => new Date(t.date).getFullYear() === refD.getFullYear());
+      }
+    }
+
+    basePeriodTx.forEach(t => {
+      if (!t.deleted) {
+        if (!staffPerf[t.createdBy]) staffPerf[t.createdBy] = 0;
+        staffPerf[t.createdBy] += t.total;
+      }
+    });
+
+    let dbHtml = "";
+    Object.keys(staffPerf).forEach(name => {
+      if (staffPerf[name] > 0 || employeesList[name] || name === "Nandhakumar") {
+        let display = name === "Nandhakumar" ? "Nandhakumar (Owner)" : name;
+        dbHtml += `<div class="bg-white p-3 rounded shadow-sm border border-orange-100 flex flex-col items-center justify-center text-center hover:shadow transition">
+             <span class="text-[10px] font-black text-gray-400 uppercase w-full whitespace-nowrap overflow-hidden text-ellipsis mb-1 tracking-wider" title="${display}">${display}</span>
+             <span class="text-xl font-black text-[#1e2759]">₹${staffPerf[name].toFixed(2)}</span>
+        </div>`;
+      }
+    });
+    let grid = document.getElementById("staffPerformanceGrid");
+    if (grid) grid.innerHTML = dbHtml;
+
   } else {
     // Employees only see THEIR active bills
     filtered = filtered.filter(t => t.createdBy === currentUser.id && !t.deleted);
@@ -619,13 +1022,13 @@ function loadReports() {
     }
 
     html += `
-            <tr class="${rowClass} border-b">
-                <td class="p-3 text-xs font-semibold text-gray-500">${time}</td>
+            <tr class="${rowClass} border-b border-gray-200/20 hover:bg-black/5 transition">
+                <td class="p-3 text-xs font-semibold opacity-70">${time}</td>
                 <td class="p-3 font-bold ${textClass}">${t.invoiceNo} ${adminMeta}</td>
                 <td class="p-3 font-medium">${t.customer}</td>
                 <td class="p-3 text-right">₹${t.subtotal.toFixed(2)}</td>
                 <td class="p-3 text-right">₹${t.gst.toFixed(2)}</td>
-                <td class="p-3 text-right font-black ${isDeleted ? 'text-red-500 line-through' : 'text-green-700'}">₹${t.total.toFixed(2)}</td>
+                <td class="p-3 text-right font-black ${isDeleted ? 'text-red-500 line-through' : 'text-green-600'}">₹${t.total.toFixed(2)}</td>
                 <td class="p-3 text-center no-print">${actionBtn}</td>
             </tr>
         `;
@@ -641,6 +1044,58 @@ function loadReports() {
     document.getElementById("noReports").classList.add("hidden");
     document.getElementById("reportsTable").classList.remove("hidden");
   }
+
+  renderChart(filtered);
+}
+
+// Chart.js Sales Graph Engine
+let salesChartInstance = null;
+function renderChart(transactions) {
+  const ctx = document.getElementById("salesChart");
+  if (!ctx) return;
+
+  if (salesChartInstance) {
+    salesChartInstance.destroy();
+  }
+
+  // Aggregate by Date for Bar Chart
+  let salesData = {};
+  transactions.forEach(t => {
+    if (t.deleted) return;
+    let dateKey = new Date(t.date).toLocaleDateString('en-GB');
+    salesData[dateKey] = (salesData[dateKey] || 0) + t.total;
+  });
+
+  const labels = Object.keys(salesData);
+  const data = Object.values(salesData);
+
+  let textColor = document.body.classList.contains('dark') ? '#cbd5e1' : '#475569';
+
+  salesChartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: labels.length ? labels : ["No Data"],
+      datasets: [{
+        label: "Sales (₹)",
+        data: data.length ? data : [0],
+        backgroundColor: "rgba(59, 130, 246, 0.7)",
+        borderColor: "rgba(59, 130, 246, 1)",
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: textColor } }
+      },
+      scales: {
+        x: { ticks: { color: textColor }, grid: { color: "rgba(200, 200, 200, 0.1)" } },
+        y: { ticks: { color: textColor }, grid: { color: "rgba(200, 200, 200, 0.1)" } }
+      }
+    }
+  });
 }
 
 function deleteTransaction(invoiceNo) {
@@ -652,8 +1107,55 @@ function deleteTransaction(invoiceNo) {
     t.deletedBy = currentUser.id;
     localStorage.setItem("dailyTransactions", JSON.stringify(transactions));
     loadReports();
+    showToast("Bill marked as deleted.");
   }
 }
+
+// UI PRO PACK LOGIC
+function showToast(msg) {
+  let t = document.createElement("div");
+  t.innerText = msg;
+  t.style.position = "fixed";
+  t.style.bottom = "20px";
+  t.style.right = "20px";
+  t.style.background = "#22c55e";
+  t.style.color = "white";
+  t.style.padding = "12px 24px";
+  t.style.borderRadius = "8px";
+  t.style.fontWeight = "bold";
+  t.style.boxShadow = "0 8px 32px rgba(0,0,0,0.2)";
+  t.style.zIndex = "9999";
+  t.style.transition = "all 0.3s ease";
+  t.style.transform = "translateY(100px)";
+  t.style.opacity = "0";
+
+  document.body.appendChild(t);
+
+  setTimeout(() => {
+    t.style.transform = "translateY(0)";
+    t.style.opacity = "1";
+  }, 10);
+
+  setTimeout(() => {
+    t.style.transform = "translateY(100px)";
+    t.style.opacity = "0";
+    setTimeout(() => t.remove(), 300);
+  }, 2500);
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle("dark");
+  if (salesChartInstance) {
+    loadReports(); // Re-render chart to flip axis colors
+  }
+}
+
+window.updateCustomerName = function() {
+  let name = document.getElementById("customerName").value;
+  let titleCaseName = name.replace(/\b\w/g, c => c.toUpperCase());
+  document.getElementById("receiptCustomerName").innerText = titleCaseName.trim() || 'Cash Customer';
+  syncLeftPanelMeta(true);
+};
 
 function restoreTransaction(invoiceNo) {
   let transactions = JSON.parse(localStorage.getItem("dailyTransactions")) || [];
@@ -671,7 +1173,7 @@ function exportToCSV() {
   let transactions = JSON.parse(localStorage.getItem("dailyTransactions")) || [];
   let filtered = transactions.filter(t => t.date.startsWith(selectedDateStr));
 
-  if (filtered.length === 0) return alert("No reports to export for this date.");
+  if (filtered.length === 0) return showToast("No reports to export for this date.");
 
   let csv = "Time,Invoice No,Customer,Subtotal,GST,Grand Total,Status,CreatedBy,DeletedBy\n";
   filtered.forEach(t => {
