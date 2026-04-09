@@ -177,10 +177,28 @@
     }
 
     @keyframes nallathe-reveal {
-      0% { transform: scale(0.8); opacity: 0; filter: blur(10px); }
-      20% { transform: scale(1.05); opacity: 1; filter: blur(0px); }
-      80% { transform: scale(1); opacity: 1; }
-      100% { transform: scale(1.1); opacity: 0; filter: blur(5px); }
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+        filter: blur(10px);
+      }
+
+      20% {
+        transform: scale(1.05);
+        opacity: 1;
+        filter: blur(0px);
+      }
+
+      80% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1.1);
+        opacity: 0;
+        filter: blur(5px);
+      }
     }
 
     .animate-nallathe {
@@ -649,7 +667,7 @@
         onerror="this.style.display='none'">
       <h2 class="text-3xl font-black text-blue-800 mb-1 tracking-wide">நல்வரவு</h2>
       <h3 class="text-sm font-bold text-gray-500 mb-6 tracking-wide uppercase">System Login</h3>
-      
+
       <div id="loginFormContainer" class="transition-opacity duration-500">
         <div class="text-left mb-4">
           <label class="block text-sm font-bold text-gray-600 mb-1">Select User</label>

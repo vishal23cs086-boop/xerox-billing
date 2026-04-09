@@ -175,7 +175,7 @@ function attemptLogin() {
 
 function loginSuccess() {
   document.getElementById("loginError").classList.add("hidden");
-  
+
   // Kick off Animation Sequence
   document.getElementById("loginFormContainer").classList.add("hidden");
   document.getElementById("loginSuccessAnim").classList.remove("hidden");
@@ -191,7 +191,7 @@ function loginSuccess() {
     }, 500);
 
     document.getElementById("currentUserLabel").innerText = `(${currentUser.id})`;
-  
+
     if (currentUser.role === "admin") {
       document.getElementById("adminSettingsBtn").classList.remove("hidden");
       document.getElementById("adminFilterDiv").classList.remove("hidden");
@@ -203,10 +203,10 @@ function loginSuccess() {
       document.getElementById("adminPeriodDiv") && document.getElementById("adminPeriodDiv").classList.add("hidden");
       document.getElementById("ownerDashboard") && document.getElementById("ownerDashboard").classList.add("hidden");
     }
-  
+
     document.getElementById("loginUsername").value = "nandhakumar";
     document.getElementById("loginPassword").value = "";
-  
+
     if (!document.getElementById("reportsModal").classList.contains("hidden")) loadReports();
   }, 4000); // Wait 4 seconds as requested
 }
@@ -1150,7 +1150,7 @@ function toggleDarkMode() {
   }
 }
 
-window.updateCustomerName = function() {
+window.updateCustomerName = function () {
   let name = document.getElementById("customerName").value;
   let titleCaseName = name.replace(/\b\w/g, c => c.toUpperCase());
   document.getElementById("receiptCustomerName").innerText = titleCaseName.trim() || 'Cash Customer';
